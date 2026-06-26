@@ -1,0 +1,290 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Enter the Mists Countdown</title>
+
+<link href="https://fonts.googleapis.com/css2?family=UnifrakturCook:wght@700&display=swap" rel="stylesheet">
+
+<style>
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  background: #000;
+  overflow: hidden;
+  cursor: none;
+  font-family: 'UnifrakturCook', Georgia, serif;
+}
+
+/* Full background */
+.scene {
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(circle at 48% 18%, rgba(190,190,190,0.42) 0%, rgba(120,120,120,0.22) 7%, transparent 14%),
+    radial-gradient(circle at 50% 25%, rgba(70,0,0,0.34), transparent 34%),
+    linear-gradient(to bottom, #030306 0%, #07070b 45%, #000 100%);
+}
+
+/* Storm clouds */
+.scene::before {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  background:
+    radial-gradient(ellipse at 20% 20%, rgba(120,120,130,0.12), transparent 28%),
+    radial-gradient(ellipse at 70% 25%, rgba(150,150,160,0.12), transparent 30%),
+    radial-gradient(ellipse at 45% 40%, rgba(80,80,90,0.14), transparent 35%);
+  filter: blur(24px);
+  animation: cloudDrift 34s ease-in-out infinite alternate;
+}
+
+/* Castle silhouette */
+.castle {
+  position: fixed;
+  left: 50%;
+  bottom: 22%;
+  width: 62vw;
+  height: 28vh;
+  transform: translateX(-50%);
+  opacity: 0.48;
+  filter: drop-shadow(0 0 25px rgba(120,0,0,0.45));
+}
+
+.tower, .keep, .spire, .hill {
+  position: absolute;
+  bottom: 0;
+  background: #020203;
+  box-shadow: inset 0 0 18px rgba(120,0,0,0.22);
+}
+
+.keep {
+  left: 34%;
+  width: 32%;
+  height: 62%;
+  clip-path: polygon(0 100%, 0 22%, 12% 22%, 12% 8%, 24% 8%, 24% 22%, 40% 22%, 40% 8%, 52% 8%, 52% 22%, 70% 22%, 70% 8%, 82% 8%, 82% 22%, 100% 22%, 100% 100%);
+}
+
+.tower:nth-child(1) { left: 18%; width: 10%; height: 74%; }
+.tower:nth-child(2) { left: 28%; width: 8%; height: 88%; }
+.tower:nth-child(3) { right: 28%; width: 8%; height: 88%; }
+.tower:nth-child(4) { right: 18%; width: 10%; height: 74%; }
+
+.spire {
+  width: 0;
+  height: 0;
+  background: transparent;
+  border-left: 3.8vw solid transparent;
+  border-right: 3.8vw solid transparent;
+  border-bottom: 16vh solid #020203;
+  bottom: 72%;
+}
+.spire.s1 { left: 19%; }
+.spire.s2 { left: 28%; border-left-width: 3vw; border-right-width: 3vw; bottom: 86%; }
+.spire.s3 { right: 28%; border-left-width: 3vw; border-right-width: 3vw; bottom: 86%; }
+.spire.s4 { right: 19%; }
+
+.hill {
+  left: 8%;
+  right: 8%;
+  bottom: -20%;
+  height: 32%;
+  border-radius: 50% 50% 0 0;
+  background: #010102;
+}
+
+/* Red window pinpricks */
+.windows {
+  position: fixed;
+  left: 50%;
+  bottom: 33%;
+  width: 34vw;
+  height: 12vh;
+  transform: translateX(-50%);
+  background:
+    radial-gradient(circle at 20% 45%, rgba(180,0,0,0.8) 0 2px, transparent 3px),
+    radial-gradient(circle at 38% 25%, rgba(180,0,0,0.75) 0 2px, transparent 3px),
+    radial-gradient(circle at 51% 55%, rgba(180,0,0,0.65) 0 2px, transparent 3px),
+    radial-gradient(circle at 70% 38%, rgba(180,0,0,0.75) 0 2px, transparent 3px),
+    radial-gradient(circle at 82% 62%, rgba(180,0,0,0.7) 0 2px, transparent 3px);
+  filter: drop-shadow(0 0 12px #700);
+  opacity: 0.9;
+}
+
+/* Moving mist layers */
+.mist, .mist2 {
+  position: fixed;
+  left: -30%;
+  bottom: 0;
+  width: 160%;
+  height: 52%;
+  background:
+    radial-gradient(ellipse at 15% 60%, rgba(210,210,220,0.16), transparent 28%),
+    radial-gradient(ellipse at 45% 70%, rgba(210,210,220,0.12), transparent 32%),
+    radial-gradient(ellipse at 80% 55%, rgba(210,210,220,0.13), transparent 30%);
+  filter: blur(28px);
+  opacity: 0.78;
+  animation: mistMove 38s linear infinite;
+}
+.mist2 {
+  bottom: 12%;
+  opacity: 0.42;
+  animation-duration: 58s;
+  animation-direction: reverse;
+}
+
+/* Gothic arch vignette */
+.arch {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at center, transparent 0%, transparent 44%, rgba(0,0,0,0.72) 76%, #000 100%),
+    linear-gradient(to right, #000 0%, transparent 13%, transparent 87%, #000 100%);
+}
+
+/* Countdown */
+#timer {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #b00000;
+  font-size: min(17vw, 26vh);
+  letter-spacing: 0.08em;
+  text-shadow:
+    0 0 8px #f00,
+    0 0 20px #900,
+    0 0 48px #500,
+    0 0 90px #200;
+  animation: flicker 4s infinite;
+}
+
+/* End message */
+#message {
+  position: fixed;
+  z-index: 6;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 5vw;
+  background: #000;
+  color: #b00000;
+  font-size: min(11vw, 16vh);
+  letter-spacing: 0.08em;
+  text-shadow:
+    0 0 10px #f00,
+    0 0 30px #900,
+    0 0 80px #500;
+  animation: arrive 4s ease-in forwards, flicker 2s infinite;
+}
+
+.pulse {
+  animation: heartbeat 1s infinite, flicker 1.3s infinite !important;
+}
+
+@keyframes cloudDrift {
+  from { transform: translate(-4%, -1%) scale(1); }
+  to { transform: translate(5%, 3%) scale(1.1); }
+}
+
+@keyframes mistMove {
+  from { transform: translateX(-8%); }
+  to { transform: translateX(8%); }
+}
+
+@keyframes flicker {
+  0%, 18%, 22%, 25%, 53%, 57%, 100% { opacity: 1; }
+  20%, 24%, 55% { opacity: 0.76; }
+}
+
+@keyframes heartbeat {
+  0%, 100% { transform: scale(1); }
+  12% { transform: scale(1.035); }
+  24% { transform: scale(1); }
+  36% { transform: scale(1.055); }
+  48% { transform: scale(1); }
+}
+
+@keyframes arrive {
+  0% { opacity: 0; transform: scale(0.9); filter: blur(12px); }
+  100% { opacity: 1; transform: scale(1); filter: blur(0); }
+}
+</style>
+</head>
+
+<body>
+<div class="scene"></div>
+
+<div class="castle">
+  <div class="tower"></div>
+  <div class="tower"></div>
+  <div class="tower"></div>
+  <div class="tower"></div>
+  <div class="keep"></div>
+  <div class="spire s1"></div>
+  <div class="spire s2"></div>
+  <div class="spire s3"></div>
+  <div class="spire s4"></div>
+  <div class="hill"></div>
+</div>
+
+<div class="windows"></div>
+<div class="mist"></div>
+<div class="mist2"></div>
+<div class="arch"></div>
+
+<div id="timer">03:00:00</div>
+<div id="message">ENTER THE MISTS</div>
+
+<script>
+let remaining = 3 * 60 * 60;
+const timerEl = document.getElementById("timer");
+const messageEl = document.getElementById("message");
+
+function pad(n) {
+  return String(n).padStart(2, "0");
+}
+
+function formatTime(seconds) {
+  const h = Math.floor(seconds / 3600);
+  const m = Math.floor((seconds % 3600) / 60);
+  const s = seconds % 60;
+  return `${pad(h)}:${pad(m)}:${pad(s)}`;
+}
+
+function tick() {
+  timerEl.textContent = formatTime(remaining);
+
+  if (remaining <= 60 && remaining > 0) {
+    timerEl.classList.add("pulse");
+  }
+
+  if (remaining <= 0) {
+    clearInterval(countdown);
+    timerEl.style.display = "none";
+    messageEl.style.display = "flex";
+    return;
+  }
+
+  remaining--;
+}
+
+document.addEventListener("click", () => {
+  if (document.documentElement.requestFullscreen) {
+    document.documentElement.requestFullscreen().catch(() => {});
+  }
+}, { once: true });
+
+tick();
+const countdown = setInterval(tick, 1000);
+</script>
+</body>
+</html>
